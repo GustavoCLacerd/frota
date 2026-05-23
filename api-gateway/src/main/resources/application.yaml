@@ -1,0 +1,28 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: caminhao-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/caminhoes/**, /marcas/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: caminhaoCircuitBreaker
+                fallbackUri: forward:/fallback/caminhao
+        
+        - id: caixa-route
+          uri: http://localhost:8080
+          predicates:
+            - Path=/caixas/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: caixaCircuitBreaker
+                fallbackUri: forward:/fallback/caixa
